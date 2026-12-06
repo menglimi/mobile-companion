@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "手机陪伴终端：配对、通话、一起看、位置共享" },
+    { "name": "perm_location_reason", "value": "用于位置共享功能，向陪伴方展示您的位置" },
+    { "name": "perm_location_bg_reason", "value": "用于持续位置共享功能，在后台时也能向陪伴方展示您的位置" },
+    { "name": "perm_camera_reason", "value": "用于视频通话功能，让对方看到您的画面" },
+    { "name": "perm_mic_reason", "value": "用于语音通话功能，让对方听到您的声音" }
+  ]
+}

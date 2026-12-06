@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>星缘 · 陪伴空间</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========== THEME TOKENS ========== */
+:root {
+  --bg-start: #0B1316;
+  --bg-mid: #142F2A;
+  --bg-end: #282227;
+  --accent: #8BE3D1;
+  --accent-rgb: 139, 227, 209;
+  --accent-strong: #A8F0DE;
+  --accent-dim: rgba(139, 227, 209, 0.5);
+  --text-primary: #E8F4F7;
+  --text-secondary: #A3B5C1;
+  --text-tertiary: rgba(163, 181, 193, 0.7);
+  --glass-fill: rgba(139, 227, 209, 0.05);
+  --glass-fill-end: rgba(184, 205, 223, 0.03);
+  --glass-fill-strong: rgba(9, 22, 26, 0.55);
+  --glass-stroke: rgba(234, 255, 252, 0.1);
+  --glass-stroke-strong: rgba(139, 227, 209, 0.25);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-shade: rgba(0, 0, 0, 0.04);
+  --status-ok-bg: rgba(139, 227, 209, 0.14);
+  --status-ok-text: #B8F0E0;
+  --status-ok-dot: #8BE3D1;
+  --status-neutral-bg: rgba(239, 196, 94, 0.14);
+  --status-neutral-text: #FFE09E;
+  --radius-card: 20px;
+  --radius-button: 14px;
+  --radius-field: 12px;
+  --radius-island: 28px;
+  --radius-pill: 999px;
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+  --duration-slow: 360ms;
+  --period-breathing: 3600ms;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --blue-tint: rgba(120, 170, 180, 0.1);
+  --blue-stroke: rgba(120, 170, 180, 0.2);
+  --purple-tint: rgba(158, 122, 196, 0.1);
+  --purple-stroke: rgba(158, 122, 196, 0.2);
+  --orange-tint: rgba(214, 158, 106, 0.1);
+  --orange-stroke: rgba(214, 158, 106, 0.2);
+}
+
+/* ========== RESET & BASE ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Outfit', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #000;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== PHONE FRAME ========== */
+.phone {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-start);
+}
+@media (min-width: 768px) {
+  .phone {
+    height: 92vh;
+    border-radius: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8), inset 0 0 0 2px rgba(255, 255, 255, 0.02);
+  }
+}
+
+/* ========== BACKGROUND LAYERS ========== */
+.bg-layer { position: absolute; inset: 0; pointer-events: none; }
+.bg-gradient {
+  background: linear-gradient(145deg, var(--bg-start) 0%, var(--bg-mid) 45%, var(--bg-end) 100%);
+  animation: bg-drift 24s ease-in-out infinite;
+}
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(139, 227, 209, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 227, 209, 0.015) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.bg-noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+}
+@keyframes bg-drift {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 8% 5%; }
+}
+
+/* ========== GLASS SURFACE ========== */
+.glass {
+  position: relative;
+  background: linear-gradient(135deg, var(--glass-fill), var(--glass-fill-end));
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-shade),
+    0 12px 40px -8px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/></svg>");
+  opacity: 0.02;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+.glass-strong {
+  background: linear-gradient(135deg, rgba(139, 227, 209, 0.08), rgba(184, 205, 223, 0.04));
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  border: 1px solid rgba(234, 255, 252, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.glass-tint-accent {
+  background: linear-gradient(135deg, rgba(139, 227, 209, 0.08), rgba(139, 227, 209, 0.02));
+  border: 1px solid rgba(139, 227, 209, 0.15);
+}
+.glass-tint-blue {
+  background: linear-gradient(135deg, var(--blue-tint), rgba(120, 170, 180, 0.02));
+  border: 1px solid var(--blue-stroke);
+}
+.glass-tint-purple {
+  background: linear-gradient(135deg, var(--purple-tint), rgba(158, 122, 196, 0.02));
+  border: 1px solid var(--purple-stroke);
+}
+.glass-tint-orange {
+  background: linear-gradient(135deg, var(--orange-tint), rgba(214, 158, 106, 0.02));
+  border: 1px solid var(--orange-stroke);
+}
+
+/* ========== TYPOGRAPHY ========== */
+.t-display { font-size: 27px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.t-title { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.t-subtitle { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.t-card-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.t-body { font-size: 13px; font-weight: 400; line-height: 1.5; }
+.t-small { font-size: 12px; font-weight: 400; line-height: 1.4; }
+.t-tiny { font-size: 10.5px; font-weight: 400; line-height: 1.3; }
+.t-mono { font-family: 'Outfit', monospace; font-variant-numeric: tabular-nums; }
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-accent { color: var(--accent); }
+
+/* ========== STATUS BAR ========== */
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 50;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.status-icons { display: flex; align-items: center; gap: 6px; }
+.status-icons svg { width: 16px; height: 16px; }
+
+/* ========== CONTENT AREA ========== */
+.content {
+  position: absolute;
+  top: 44px;
+  bottom: 84px;
+  left: 0; right: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  padding: 0 16px;
+}
+.content::-webkit-scrollbar { width: 0; }
+
+/* ========== PAGE TRANSITIONS ========== */
+.page {
+  display: none;
+  padding-bottom: 24px;
+}
+.page.active {
+  display: block;
+  animation: page-enter var(--duration-normal) var(--ease-out);
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== NAVIGATION ISLAND ========== */
+.nav-island {
+  position: absolute;
+  bottom: 16px;
+  left: 16px; right: 16px;
+  height: 64px;
+  border-radius: var(--radius-island);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+}
+.nav-indicator {
+  position: absolute;
+  bottom: 6px;
+  height: 3px;
+  width: 52px;
+  background: rgba(139, 227, 209, 0.36);
+  border: 1px solid rgba(139, 227, 209, 0.5);
+  border-radius: 2px;
+  transition: transform var(--duration-slow) var(--ease-spring);
+  left: 8px;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  height: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  transition: color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  padding: 0;
+}
+.nav-item svg { width: 23px; height: 23px; stroke-width: 1.5; }
+.nav-item .nav-label { font-size: 10.5px; font-weight: 500; }
+.nav-item.active { color: var(--accent); }
+.nav-item.active svg { filter: drop-shadow(0 0 6px rgba(139, 227, 209, 0.4)); }
+.nav-item:active { transform: scale(0.92); }
+
+/* ========== HOME PAGE ========== */
+.home-greeting { padding: 20px 4px 16px; }
+.home-greeting .t-display { margin-bottom: 4px; }
+.hero-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+.hero-avatar-wrap {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.breathing-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(139, 227, 209, 0.35);
+  animation: breathing var(--period-breathing) ease-in-out infinite;
+}
+.breathing-halo-2 {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 227, 209, 0.15);
+  animation: breathing var(--period-breathing) ease-in-out infinite 600ms;
+}
+.hero-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(139, 227, 209, 0.3), rgba(158, 122, 196, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  border: 1px solid rgba(139, 227, 209, 0.3);
+  position: relative;
+  z-index: 1;
+}
+@keyframes breathing {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.12); opacity: 0.6; }
+}
+.hero-text { flex: 1; min-width: 0; }
+.hero-text .t-subtitle { margin-bottom: 4px; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-ok-bg);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--status-ok-text);
+  margin-top: 6px;
+}
+.status-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok-dot);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0 4px;
+  margin-bottom: 12px;
+  margin-top: 8px;
+}
+.action-card-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.action-card-row:active { transform: scale(0.985); }
+.action-card-row .icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(139, 227, 209, 0.1);
+  border: 1px solid rgba(139, 227, 209, 0.15);
+}
+.action-card-row .icon-box svg { width: 22px; height: 22px; stroke: var(--accent); }
+.action-card-row .card-text { flex: 1; min-width: 0; }
+.action-card-row .card-text .t-card-title { margin-bottom: 2px; }
+.action-card-row .chevron {
+  color: var(--text-tertiary);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.action-card-grid-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.action-card-grid {
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.action-card-grid:active { transform: scale(0.985); }
+.action-card-grid .icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 227, 209, 0.1);
+  border: 1px solid rgba(139, 227, 209, 0.15);
+}
+.action-card-grid .icon-box svg { width: 22px; height: 22px; stroke: var(--accent); }
+.capability-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-field);
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.capability-chip .chip-label {
+  font-weight: 600;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.capability-chip .chip-items {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip-tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(139, 227, 209, 0.08);
+  border: 1px solid rgba(139, 227, 209, 0.12);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ========== AMBIENT ORBS ========== */
+.bg-orbs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  animation: orb-float 20s ease-in-out infinite;
+}
+.orb-1 {
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(139, 227, 209, 0.4), transparent 70%);
+  top: 10%; left: -5%;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(158, 122, 196, 0.3), transparent 70%);
+  top: 50%; right: -8%;
+  animation-delay: -7s;
+}
+.orb-3 {
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(120, 170, 180, 0.25), transparent 70%);
+  bottom: 5%; left: 30%;
+  animation-delay: -14s;
+}
+@keyframes orb-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.1); }
+  66% { transform: translate(-20px, 25px) scale(0.95); }
+}
+
+/* ========== GLASS SHIMMER ========== */
+.glass {
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out);
+}
+.glass.shimmer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  animation: shimmer-sweep 1.2s ease-out;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes shimmer-sweep {
+  to { left: 120%; }
+}
+
+/* ========== GRADIENT TEXT ========== */
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent), rgba(139, 227, 209, 0.6));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ========== HERO CARD GLOW ========== */
+.hero-card {
+  position: relative;
+}
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, rgba(139, 227, 209, 0.15), transparent 50%);
+  opacity: 0.5;
+  z-index: -1;
+  filter: blur(8px);
+}
+
+/* ========== CARD HOVER LIFT ========== */
+.action-card-row, .action-card-grid {
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+}
+.action-card-row:hover, .action-card-grid:hover {
+  transform: translateY(-2px);
+  border-color: rgba(139, 227, 209, 0.2);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-shade),
+    0 16px 48px -8px rgba(0, 0, 0, 0.4),
+    0 0 24px -4px rgba(139, 227, 209, 0.08);
+}
+.action-card-row:active, .action-card-grid:active {
+  transform: scale(0.985);
+}
+
+/* ========== TOAST NOTIFICATIONS ========== */
+.toast-container {
+  position: absolute;
+  top: 50px;
+  left: 16px; right: 16px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius-field);
+  background: rgba(9, 22, 26, 0.85);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgba(139, 227, 209, 0.2);
+  font-size: 13px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toast-in var(--duration-normal) var(--ease-spring);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.toast.toast-out {
+  animation: toast-out var(--duration-fast) var(--ease-out) forwards;
+}
+.toast .toast-icon {
+  width: 20px; height: 20px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(-8px) scale(0.95); }
+}
+
+/* ========== TOGGLE SWITCH ========== */
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: rgba(139, 227, 209, 0.1);
+  border: 1px solid rgba(139, 227, 209, 0.15);
+  cursor: pointer;
+  transition: background var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+  flex-shrink: 0;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  transition: transform var(--duration-normal) var(--ease-spring), background var(--duration-normal) var(--ease-out);
+}
+.toggle-switch.on {
+  background: rgba(139, 227, 209, 0.25);
+  border-color: rgba(139, 227, 209, 0.3);
+}
+.toggle-switch.on::after {
+  transform: translateX(20px);
+  background: var(--accent);
+}
+
+/* ========== NAV ITEM BOUNCE ========== */
+.nav-item.active svg {
+  animation: nav-bounce var(--duration-slow) var(--ease-spring);
+}
+@keyframes nav-bounce {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+
+/* ========== GAME CARD 3D TILT ========== */
+.game-card[data-index="0"].active-card,
+.game-card[data-index="1"].active-card,
+.game-card[data-index="2"].active-card,
+.game-card[data-index="3"].active-card {
+  transform-style: preserve-3d;
+}
+
+/* ========== RADAR ENHANCEMENT ========== */
+.radar-blip {
+  animation: blip-pulse 2s ease-in-out infinite;
+}
+@keyframes blip-pulse {
+  0%, 100% { opacity: 0.3; r: 2; }
+  50% { opacity: 0.8; r: 4; }
+}
+.radar-center {
+  animation: center-pulse 1.5s ease-in-out infinite;
+}
+@keyframes center-pulse {
+  0%, 100% { r: 4; opacity: 1; }
+  50% { r: 6; opacity: 0.7; }
+}
+
+/* ========== SECTION TITLE ENHANCEMENT ========== */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+/* ========== SCROLL INDICATOR ========== */
+.scroll-hint {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(139, 227, 209, 0.2);
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+.scroll-hint.visible {
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="bg-layer bg-gradient"></div>
+  <div class="bg-layer bg-grid"></div>
+  <div class="bg-layer bg-noise"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <div class="scroll-hint" id="scroll-hint"></div>
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h20M2 12h20M2 16h20" opacity="0.4"/><path d="M2 8l4-4M2 12l4-4M2 16l4-4" stroke="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.05a6 6 0 0 1 7 0M12 19.5h.01"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2" stroke-width="2"/><rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor" opacity="0.3"/></svg>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+    <!-- HOME PAGE -->
+    <div class="page page-home active" id="page-home">
+      <div class="home-greeting">
+        <div class="t-display text-primary">你好</div>
+        <div class="t-small text-tertiary">9月19日 周六</div>
+      </div>
+
+      <div class="glass hero-card">
+        <div class="hero-avatar-wrap">
+          <div class="breathing-halo"></div>
+          <div class="breathing-halo-2"></div>
+          <div class="hero-avatar">B</div>
+        </div>
+        <div class="hero-text">
+          <div class="t-subtitle gradient-text">你的陪伴空间</div>
+          <div class="t-small text-secondary">和 Bot 保持连接</div>
+          <div class="status-pill">在线</div>
+        </div>
+      </div>
+
+      <div class="section-title">快捷开始</div>
+
+      <div class="glass glass-tint-accent action-card-row">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">发起通话</div>
+          <div class="t-small text-tertiary">立即开始语音通话</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="action-card-grid-pair">
+        <div class="glass action-card-grid">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="t-card-title text-primary">发送消息</div>
+          <div class="t-tiny text-tertiary">发送文字消息</div>
+        </div>
+        <div class="glass action-card-grid">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="t-card-title text-primary">查看状态</div>
+          <div class="t-tiny text-tertiary">查看活动状态</div>
+        </div>
+      </div>
+
+      <div class="glass action-card-row">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">连接设备</div>
+          <div class="t-small text-tertiary">管理已配对的设备</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="glass capability-chip">
+        <span class="chip-label">当前状态</span>
+        <div class="chip-items">
+          <span class="chip-tag">语音</span>
+          <span class="chip-tag">定位</span>
+          <span class="chip-tag">消息</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOGETHER PAGE -->
+    <div class="page page-together" id="page-together">
+      <div style="padding: 20px 4px 16px;">
+        <div class="t-title text-primary">在一起</div>
+        <div class="t-small text-secondary" style="margin-top: 4px;">共享此刻的感受</div>
+      </div>
+      <div class="t-small text-secondary" style="padding: 0 4px 16px;">你们已经在一起 2 小时 15 分钟</div>
+
+      <div class="glass glass-tint-accent action-card-row">
+        <div class="icon-box" style="background: rgba(139,227,209,0.12); border-color: rgba(139,227,209,0.2);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">分享心情</div>
+          <div class="t-small text-tertiary">表达你现在的感受</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="glass glass-tint-blue action-card-row">
+        <div class="icon-box" style="background: rgba(120,170,180,0.12); border-color: rgba(120,170,180,0.2);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgb(120,170,180)" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">同步音乐</div>
+          <div class="t-small text-tertiary">一起听同一首歌</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="glass glass-tint-purple action-card-row">
+        <div class="icon-box" style="background: rgba(158,122,196,0.12); border-color: rgba(158,122,196,0.2);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgb(158,122,196)" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">共同回忆</div>
+          <div class="t-small text-tertiary">回顾一起的时光</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="glass glass-tint-orange action-card-row">
+        <div class="icon-box" style="background: rgba(214,158,106,0.12); border-color: rgba(214,158,106,0.2);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgb(214,158,106)" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">即时对话</div>
+          <div class="t-small text-tertiary">开始一场对话</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div class="t-small text-tertiary" style="text-align: center; padding: 24px 4px 0;">每一次互动都是珍贵的连接</div>
+    </div>
+
+    <!-- GAMES PAGE -->
+    <div class="page page-games" id="page-games">
+      <div style="padding: 20px 4px 8px;">
+        <div class="t-title gradient-text">一起玩游戏</div>
+      </div>
+
+      <div class="game-carousel" id="game-carousel">
+        <div class="game-card glass" data-index="0">
+          <div class="game-card-top">
+            <span class="game-category">休闲</span>
+            <span class="game-ordinal">01 / 04</span>
+          </div>
+          <div class="game-art">
+            <div class="game-watermark">EXPLORE</div>
+            <div class="game-halo-outer"></div>
+            <div class="game-halo"></div>
+            <div class="game-icon-glow"></div>
+            <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="game-divider"></div>
+          <div class="game-title">星际迷航</div>
+          <div class="game-subtitle">太空冒险 · 合作模式</div>
+          <div class="game-desc">在浩瀚星系中与伙伴共同探索未知星球，发现隐藏的宇宙奥秘</div>
+          <div class="game-stats">
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 2人</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 简单</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 15min</span>
+          </div>
+          <div class="game-footer">
+            <span class="game-status">可玩</span>
+            <button class="game-action">开始 →</button>
+          </div>
+        </div>
+
+        <div class="game-card glass" data-index="1">
+          <div class="game-card-top">
+            <span class="game-category">音乐</span>
+            <span class="game-ordinal">02 / 04</span>
+          </div>
+          <div class="game-art">
+            <div class="game-watermark">RHYTHM</div>
+            <div class="game-halo-outer"></div>
+            <div class="game-halo"></div>
+            <div class="game-icon-glow"></div>
+            <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="game-divider"></div>
+          <div class="game-title">节奏大师</div>
+          <div class="game-subtitle">音乐律动 · 竞技模式</div>
+          <div class="game-desc">跟随节拍点击音符，与伙伴比拼谁的节奏感更精准</div>
+          <div class="game-stats">
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 2人</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 中等</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 10min</span>
+          </div>
+          <div class="game-footer">
+            <span class="game-status">可玩</span>
+            <button class="game-action">开始 →</button>
+          </div>
+        </div>
+
+        <div class="game-card glass" data-index="2">
+          <div class="game-card-top">
+            <span class="game-category">策略</span>
+            <span class="game-ordinal">03 / 04</span>
+          </div>
+          <div class="game-art">
+            <div class="game-watermark">THINK</div>
+            <div class="game-halo-outer"></div>
+            <div class="game-halo"></div>
+            <div class="game-icon-glow"></div>
+            <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+          </div>
+          <div class="game-divider"></div>
+          <div class="game-title">棋逢对手</div>
+          <div class="game-subtitle">策略对弈 · 回合制</div>
+          <div class="game-desc">在方寸棋盘上运筹帷幄，每一步都是智慧的较量</div>
+          <div class="game-stats">
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 2人</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 困难</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 20min</span>
+          </div>
+          <div class="game-footer">
+            <span class="game-status">可玩</span>
+            <button class="game-action">开始 →</button>
+          </div>
+        </div>
+
+        <div class="game-card glass" data-index="3">
+          <div class="game-card-top">
+            <span class="game-category">益智</span>
+            <span class="game-ordinal">04 / 04</span>
+          </div>
+          <div class="game-art">
+            <div class="game-watermark">SOLVE</div>
+            <div class="game-halo-outer"></div>
+            <div class="game-halo"></div>
+            <div class="game-icon-glow"></div>
+            <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10H12V2z" fill="var(--accent)" opacity="0.2"/></svg>
+          </div>
+          <div class="game-divider"></div>
+          <div class="game-title">色彩迷宫</div>
+          <div class="game-subtitle">益智解谜 · 合作模式</div>
+          <div class="game-desc">在色彩变换的迷宫中寻找出口，需要伙伴间的默契配合</div>
+          <div class="game-stats">
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 2人</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 简单</span>
+            <span class="game-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 8min</span>
+          </div>
+          <div class="game-footer">
+            <span class="game-status">可玩</span>
+            <button class="game-action">开始 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="game-nav-btn" id="game-prev">←</button>
+        <div class="game-dots" id="game-dots">
+          <span class="game-dot active"></span>
+          <span class="game-dot"></span>
+          <span class="game-dot"></span>
+          <span class="game-dot"></span>
+        </div>
+        <button class="game-nav-btn" id="game-next">→</button>
+      </div>
+    </div>
+
+    <!-- LOCATION PAGE -->
+    <div class="page page-location" id="page-location">
+      <div style="padding: 20px 4px 12px;">
+        <div style="font-size: 31px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2;" class="text-primary">星缘咖啡馆</div>
+        <div class="t-small text-tertiary t-mono" style="margin-top: 4px;">116.4074°E 39.9042°N</div>
+        <div class="t-tiny text-tertiary" style="margin-top: 2px;">最后更新: 2分钟前</div>
+      </div>
+
+      <div style="height: 1px; background: rgba(234,255,252,0.08); margin: 8px 0 16px;"></div>
+
+      <div class="radar-container">
+        <svg class="radar" viewBox="0 0 258 258" width="258" height="258">
+          <defs>
+            <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(139,227,209,0.08)"/>
+              <stop offset="100%" stop-color="rgba(139,227,209,0)"/>
+            </radialGradient>
+          </defs>
+          <circle cx="129" cy="129" r="125" fill="url(#radarGrad)" stroke="rgba(139,227,209,0.15)" stroke-width="1"/>
+          <circle cx="129" cy="129" r="85" fill="none" stroke="rgba(139,227,209,0.1)" stroke-width="1"/>
+          <circle cx="129" cy="129" r="45" fill="none" stroke="rgba(139,227,209,0.1)" stroke-width="1"/>
+          <line x1="129" y1="4" x2="129" y2="254" stroke="rgba(139,227,209,0.06)" stroke-width="1"/>
+          <line x1="4" y1="129" x2="254" y2="129" stroke="rgba(139,227,209,0.06)" stroke-width="1"/>
+          <g class="radar-sweep">
+            <path d="M129 129 L129 4 A125 125 0 0 1 254 129 Z" fill="rgba(139,227,209,0.06)"/>
+          </g>
+          <circle cx="129" cy="129" r="4" fill="var(--accent)" class="radar-center"/>
+          <circle cx="180" cy="90" r="3" fill="rgba(139,227,209,0.6)" class="radar-blip"/>
+          <circle cx="95" cy="160" r="3" fill="rgba(139,227,209,0.4)" class="radar-blip" style="animation-delay: 0.5s"/>
+          <circle cx="200" cy="170" r="2" fill="rgba(139,227,209,0.3)" class="radar-blip" style="animation-delay: 1s"/>
+          <circle cx="70" cy="100" r="2" fill="rgba(139,227,209,0.3)" class="radar-blip" style="animation-delay: 1.5s"/>
+          <text x="129" y="20" text-anchor="middle" fill="rgba(139,227,209,0.3)" font-size="8" font-family="Outfit">N</text>
+          <text x="129" y="250" text-anchor="middle" fill="rgba(139,227,209,0.3)" font-size="8" font-family="Outfit">S</text>
+          <text x="15" y="133" text-anchor="middle" fill="rgba(139,227,209,0.3)" font-size="8" font-family="Outfit">W</text>
+          <text x="243" y="133" text-anchor="middle" fill="rgba(139,227,209,0.3)" font-size="8" font-family="Outfit">E</text>
+        </svg>
+      </div>
+      <div class="t-small text-tertiary" style="text-align: center; margin-top: 8px;">正在追踪位置变化</div>
+
+      <div class="glass action-card-row" style="margin-top: 16px;">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="t-card-title text-primary">分享我的位置</div>
+        </div>
+        <div class="chevron">→</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+        <button class="glass" style="padding: 12px; border-radius: var(--radius-button); color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid rgba(139,227,209,0.15);">刷新位置</button>
+        <button class="glass" style="padding: 12px; border-radius: var(--radius-button); color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer;">停止追踪</button>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">附近地点 · 500m范围</div>
+      <div class="glass" style="padding: 4px 0;">
+        <div class="location-item">
+          <span class="bearing bearing-ne">↗</span>
+          <span class="location-name text-primary">星缘咖啡馆</span>
+          <span class="location-distance text-tertiary t-mono">120m</span>
+        </div>
+        <div class="location-item">
+          <span class="bearing bearing-w">←</span>
+          <span class="location-name text-primary">城市公园</span>
+          <span class="location-distance text-tertiary t-mono">340m</span>
+        </div>
+        <div class="location-item">
+          <span class="bearing bearing-e">→</span>
+          <span class="location-name text-primary">图书馆</span>
+          <span class="location-distance text-tertiary t-mono">580m</span>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">今日轨迹</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+        <div class="glass" style="padding: 12px; text-align: center;">
+          <div class="t-card-title text-accent">3</div>
+          <div class="t-tiny text-tertiary">地点</div>
+        </div>
+        <div class="glass" style="padding: 12px; text-align: center;">
+          <div class="t-card-title text-accent">2.4km</div>
+          <div class="t-tiny text-tertiary">距离</div>
+        </div>
+        <div class="glass" style="padding: 12px; text-align: center;">
+          <div class="t-card-title text-accent">4h</div>
+          <div class="t-tiny text-tertiary">时长</div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding: 16px;">
+        <div class="timeline-item">
+          <div class="timeline-time t-mono text-tertiary">09:00</div>
+          <div class="timeline-dot"></div>
+          <div class="timeline-name text-primary">星缘咖啡馆</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time t-mono text-tertiary">11:30</div>
+          <div class="timeline-dot"></div>
+          <div class="timeline-name text-primary">城市公园</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time t-mono text-tertiary">14:00</div>
+          <div class="timeline-dot"></div>
+          <div class="timeline-name text-primary">图书馆</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">地点事件</div>
+      <div class="glass" style="padding: 16px;">
+        <div class="event-item">
+          <div class="event-dot"></div>
+          <div class="event-text text-primary">进入星缘咖啡馆</div>
+        </div>
+        <div class="event-item">
+          <div class="event-dot"></div>
+          <div class="event-text text-primary">离开城市公园</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">活动备注</div>
+      <div class="glass" style="padding: 14px 16px;">
+        <input type="text" placeholder="添加备注..." style="background: none; border: none; color: var(--text-primary); font-size: 14px; width: 100%; outline: none; font-family: inherit;">
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">上报遥测</div>
+      <div class="glass" style="padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span class="t-small text-secondary">GPS精度: 5m · 信号: 良好</span>
+        <span class="status-pill" style="margin: 0;">正常</span>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page page-settings" id="page-settings">
+      <div style="padding: 20px 4px 16px;">
+        <div class="t-title text-primary">设置</div>
+        <div class="t-small text-secondary" style="margin-top: 4px;">配置你的陪伴体验</div>
+      </div>
+
+      <div class="glass" style="padding: 14px 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-ok-dot); animation: pulse-dot 2s ease-in-out infinite;"></div>
+        <div style="flex: 1;">
+          <div class="t-card-title text-primary">已连接</div>
+          <div class="t-tiny text-tertiary t-mono">gateway.xingyuan.app</div>
+        </div>
+        <div class="chevron text-tertiary">→</div>
+      </div>
+
+      <div class="section-title">陪伴</div>
+      <div class="glass" style="padding: 16px; margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="hero-avatar" style="width: 48px; height: 48px; font-size: 18px;">B</div>
+          <div style="flex: 1;">
+            <div class="t-card-title text-primary">Bot · 在线</div>
+            <div class="t-tiny text-tertiary">配对时间: 2024.01</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">外观</div>
+      <div class="glass" style="padding: 16px; margin-bottom: 12px;">
+        <div class="t-small text-secondary" style="margin-bottom: 10px;">主题</div>
+        <div style="display: flex; gap: 8px;">
+          <div class="theme-swatch active" style="background: linear-gradient(135deg, #0B1316, #142F2A); border: 2px solid var(--accent);">
+            <span class="t-tiny text-accent">Aurora</span>
+          </div>
+          <div class="theme-swatch" style="background: linear-gradient(135deg, #0A1628, #1B3A5C);">
+            <span class="t-tiny text-secondary">Ocean</span>
+          </div>
+          <div class="theme-swatch" style="background: linear-gradient(135deg, #1A0A14, #3C1A2E);">
+            <span class="t-tiny text-secondary">Rose</span>
+          </div>
+          <div class="theme-swatch" style="background: linear-gradient(135deg, #141A0A, #2E3C1A);">
+            <span class="t-tiny text-secondary">Forest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass action-card-row" style="margin-bottom: 12px;">
+        <div class="card-text">
+          <div class="t-card-title text-primary">背景</div>
+        </div>
+        <div class="chevron text-tertiary">→</div>
+      </div>
+      <div class="glass action-card-row" style="margin-bottom: 12px;">
+        <div class="card-text">
+          <div class="t-card-title text-primary">模式</div>
+          <div class="t-tiny text-tertiary">深色</div>
+        </div>
+        <div class="chevron text-tertiary">→</div>
+      </div>
+      <div class="glass" style="padding: 14px 16px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+        <div class="t-card-title text-primary">玻璃强度</div>
+        <div style="display: flex; gap: 4px;">
+          <span class="strength-dot active"></span>
+          <span class="strength-dot active"></span>
+          <span class="strength-dot active"></span>
+          <span class="strength-dot"></span>
+          <span class="strength-dot"></span>
+        </div>
+      </div>
+
+      <div class="section-title">功能</div>
+      <div class="glass action-card-row" style="margin-bottom: 12px;">
+        <div class="card-text">
+          <div class="t-card-title text-primary">位置服务</div>
+          <div class="t-tiny text-tertiary">允许追踪你的位置</div>
+        </div>
+        <div class="toggle-switch on" data-toggle="location"></div>
+      </div>
+      <div class="glass action-card-row" style="margin-bottom: 24px;">
+        <div class="card-text">
+          <div class="t-card-title text-primary">隐私设置</div>
+          <div class="t-tiny text-tertiary">控制数据共享范围</div>
+        </div>
+        <div class="toggle-switch" data-toggle="privacy"></div>
+      </div>
+
+      <div class="section-title">关于</div>
+      <div class="glass" style="padding: 16px; text-align: center;">
+        <div class="t-subtitle text-primary">星缘 v1.0.0</div>
+        <div class="t-small text-tertiary" style="margin-top: 4px;">构建陪伴的桥梁</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION ISLAND -->
+  <div class="glass-strong nav-island">
+    <div class="nav-indicator" id="nav-indicator"></div>
+    <button class="nav-item active" data-page="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-item" data-page="together">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span class="nav-label">在一起</span>
+    </button>
+    <button class="nav-item" data-page="games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+      <span class="nav-label">游戏</span>
+    </button>
+    <button class="nav-item" data-page="location">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="nav-label">位置</span>
+    </button>
+    <button class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="nav-label">设置</span>
+    </button>
+  </div>
+</div>
+
+<style>
+/* ========== GAMES PAGE STYLES ========== */
+.game-carousel {
+  position: relative;
+  height: 540px;
+  margin: 12px 0;
+  perspective: 1000px;
+}
+.game-card {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 20px;
+  transition: transform var(--duration-slow) var(--ease-spring), opacity var(--duration-normal) var(--ease-out);
+  cursor: pointer;
+}
+.game-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.game-category {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(139, 227, 209, 0.1);
+  border: 1px solid rgba(139, 227, 209, 0.15);
+}
+.game-ordinal {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.game-art {
+  position: relative;
+  height: 180px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(139, 227, 209, 0.06), rgba(0, 0, 0, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.game-watermark {
+  position: absolute;
+  font-size: 38px;
+  font-weight: 700;
+  color: rgba(139, 227, 209, 0.06);
+  letter-spacing: 0.1em;
+  z-index: 0;
+}
+.game-halo {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 227, 209, 0.2);
+  animation: breathing 3600ms ease-in-out infinite;
+}
+.game-halo-outer {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 227, 209, 0.08);
+  animation: breathing 3600ms ease-in-out infinite 800ms;
+}
+.game-icon-glow {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 227, 209, 0.15), transparent 70%);
+}
+.game-icon {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  z-index: 1;
+}
+.game-divider {
+  height: 1px;
+  background: rgba(234, 255, 252, 0.06);
+  margin-bottom: 10px;
+}
+.game-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.game-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.game-desc {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.game-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.game-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.game-stat svg {
+  opacity: 0.6;
+}
+.game-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.game-status {
+  font-size: 11px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.game-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.game-action {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(139, 227, 209, 0.1);
+  border: 1px solid rgba(139, 227, 209, 0.15);
+  padding: 8px 16px;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.game-action:active { transform: scale(0.96); }
+.game-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.game-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(139, 227, 209, 0.08);
+  border: 1px solid rgba(139, 227, 209, 0.12);
+  color: var(--accent);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.game-nav-btn:active { transform: scale(0.92); }
+.game-dots {
+  display: flex;
+  gap: 6px;
+}
+.game-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(139, 227, 209, 0.2);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.game-dot.active {
+  background: var(--accent);
+}
+
+/* ========== LOCATION PAGE STYLES ========== */
+.radar-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0;
+}
+.radar-sweep {
+  transform-origin: 129px 129px;
+  animation: radar-sweep 4s linear infinite;
+}
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.location-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(234, 255, 252, 0.04);
+}
+.location-item:last-child { border-bottom: none; }
+.bearing {
+  font-size: 16px;
+  color: var(--accent);
+  width: 20px;
+  text-align: center;
+}
+.location-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+.location-distance {
+  font-size: 12px;
+}
+.timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  position: relative;
+}
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 53px;
+  top: 24px;
+  bottom: -8px;
+  width: 1px;
+  background: rgba(139, 227, 209, 0.15);
+}
+.timeline-time {
+  width: 45px;
+  font-size: 12px;
+}
+.timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid rgba(139, 227, 209, 0.3);
+  flex-shrink: 0;
+}
+.timeline-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.event-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.event-text {
+  font-size: 14px;
+}
+
+/* ========== SETTINGS PAGE STYLES ========== */
+.theme-swatch {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+.theme-swatch.active {
+  border-color: var(--accent);
+}
+.theme-swatch:active { transform: scale(0.95); }
+.strength-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(139, 227, 209, 0.15);
+}
+.strength-dot.active {
+  background: var(--accent);
+}
+</style>
+
+<script>
+// ========== PAGE SWITCHING ==========
+const navItems = document.querySelectorAll('.nav-item');
+const pages = document.querySelectorAll('.page');
+const navIndicator = document.getElementById('nav-indicator');
+const content = document.getElementById('content');
+
+function switchPage(pageName) {
+  pages.forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageName).classList.add('active');
+  navItems.forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item[data-page="' + pageName + '"]').classList.add('active');
+  updateIndicator(pageName);
+  content.scrollTop = 0;
+  // Trigger shimmer on visible glass cards
+  setTimeout(() => {
+    const activePage = document.querySelector('.page.active');
+    if (activePage) {
+      activePage.querySelectorAll('.glass').forEach((card, i) => {
+        setTimeout(() => {
+          card.classList.add('shimmer');
+          setTimeout(() => card.classList.remove('shimmer'), 1200);
+        }, i * 80);
+      });
+    }
+  }, 100);
+}
+
+function updateIndicator(pageName) {
+  const item = document.querySelector('.nav-item[data-page="' + pageName + '"]');
+  if (!item) return;
+  const island = document.querySelector('.nav-island');
+  const itemRect = item.getBoundingClientRect();
+  const islandRect = island.getBoundingClientRect();
+  const itemCenter = itemRect.left + itemRect.width / 2 - islandRect.left;
+  const indicatorWidth = 52;
+  const offset = itemCenter - indicatorWidth / 2;
+  navIndicator.style.transform = 'translateX(' + offset + 'px)';
+}
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    switchPage(item.dataset.page);
+  });
+});
+
+// Initialize indicator position
+window.addEventListener('load', () => {
+  setTimeout(() => updateIndicator('home'), 100);
+});
+window.addEventListener('resize', () => {
+  const activeItem = document.querySelector('.nav-item.active');
+  if (activeItem) updateIndicator(activeItem.dataset.page);
+});
+
+// ========== TOAST NOTIFICATIONS ==========
+const toastContainer = document.getElementById('toast-container');
+
+function showToast(message, iconSvg) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' + (iconSvg || '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>') + '</svg><span>' + message + '</span>';
+  toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('toast-out');
+    setTimeout(() => toast.remove(), 200);
+  }, 2400);
+}
+
+// Add toast feedback to action cards
+document.querySelectorAll('.action-card-row').forEach(card => {
+  card.addEventListener('click', () => {
+    const title = card.querySelector('.t-card-title');
+    if (title) {
+      const text = title.textContent;
+      let icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      if (text.includes('通话')) icon = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>';
+      else if (text.includes('消息') || text.includes('对话')) icon = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+      else if (text.includes('连接')) icon = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+      else if (text.includes('心情')) icon = '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>';
+      else if (text.includes('音乐')) icon = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+      else if (text.includes('回忆')) icon = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
+      else if (text.includes('位置') || text.includes('分享')) icon = '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>';
+      showToast(text + ' · 已触发', icon);
+    }
+  });
+});
+
+document.querySelectorAll('.action-card-grid').forEach(card => {
+  card.addEventListener('click', () => {
+    const title = card.querySelector('.t-card-title');
+    if (title) showToast(title.textContent + ' · 已触发');
+  });
+});
+
+// ========== TOGGLE SWITCHES ==========
+document.querySelectorAll('.toggle-switch').forEach(toggle => {
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('on');
+    const name = toggle.dataset.toggle;
+    const state = toggle.classList.contains('on') ? '已开启' : '已关闭';
+    showToast(name === 'location' ? '位置服务 ' + state : '隐私设置 ' + state);
+  });
+});
+
+// ========== THEME SWATCHES ==========
+document.querySelectorAll('.theme-swatch').forEach(swatch => {
+  swatch.addEventListener('click', () => {
+    document.querySelectorAll('.theme-swatch').forEach(s => {
+      s.classList.remove('active');
+      s.querySelector('span').classList.remove('text-accent');
+      s.querySelector('span').classList.add('text-secondary');
+      s.style.border = '2px solid transparent';
+    });
+    swatch.classList.add('active');
+    swatch.querySelector('span').classList.remove('text-secondary');
+    swatch.querySelector('span').classList.add('text-accent');
+    swatch.style.border = '2px solid var(--accent)';
+    const themeName = swatch.querySelector('span').textContent;
+    showToast('主题已切换: ' + themeName);
+  });
+});
+
+// ========== GAME CAROUSEL ==========
+const gameCards = document.querySelectorAll('.game-card');
+const gameDots = document.querySelectorAll('.game-dot');
+const gamePrev = document.getElementById('game-prev');
+const gameNext = document.getElementById('game-next');
+let currentGameIndex = 0;
+let autoRotateTimer = null;
+
+function updateCarousel() {
+  gameCards.forEach((card, i) => {
+    const offset = i - currentGameIndex;
+    if (offset === 0) {
+      card.style.transform = 'translateX(0) scale(1)';
+      card.style.opacity = '1';
+      card.style.zIndex = '3';
+      card.style.pointerEvents = 'auto';
+    } else if (offset === 1) {
+      card.style.transform = 'translateX(42%) scale(0.88)';
+      card.style.opacity = '0.45';
+      card.style.zIndex = '2';
+      card.style.pointerEvents = 'none';
+    } else if (offset === -1) {
+      card.style.transform = 'translateX(-42%) scale(0.88)';
+      card.style.opacity = '0.45';
+      card.style.zIndex = '2';
+      card.style.pointerEvents = 'none';
+    } else {
+      card.style.transform = 'translateX(0) scale(0.7)';
+      card.style.opacity = '0';
+      card.style.zIndex = '1';
+      card.style.pointerEvents = 'none';
+    }
+  });
+  gameDots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === currentGameIndex);
+  });
+}
+
+function startAutoRotate() {
+  stopAutoRotate();
+  autoRotateTimer = setInterval(() => {
+    currentGameIndex = (currentGameIndex + 1) % gameCards.length;
+    updateCarousel();
+  }, 5000);
+}
+
+function stopAutoRotate() {
+  if (autoRotateTimer) {
+    clearInterval(autoRotateTimer);
+    autoRotateTimer = null;
+  }
+}
+
+gamePrev.addEventListener('click', () => {
+  currentGameIndex = Math.max(0, currentGameIndex - 1);
+  updateCarousel();
+  startAutoRotate();
+});
+gameNext.addEventListener('click', () => {
+  currentGameIndex = Math.min(gameCards.length - 1, currentGameIndex + 1);
+  updateCarousel();
+  startAutoRotate();
+});
+
+// Game action button feedback
+document.querySelectorAll('.game-action').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const card = btn.closest('.game-card');
+    const title = card.querySelector('.game-title').textContent;
+    showToast('正在启动: ' + title, '<path d="M5 3l14 9-14 9V3z"/>');
+  });
+});
+
+// ========== SWIPE GESTURES FOR CAROUSEL ==========
+const carousel = document.getElementById('game-carousel');
+let touchStartX = 0;
+let touchEndX = 0;
+
+carousel.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+  stopAutoRotate();
+});
+
+carousel.addEventListener('touchend', (e) => {
+  touchEndX = e.changedTouches[0].clientX;
+  const swipeDistance = touchEndX - touchStartX;
+  if (swipeDistance > 50) {
+    currentGameIndex = Math.max(0, currentGameIndex - 1);
+    updateCarousel();
+  } else if (swipeDistance < -50) {
+    currentGameIndex = Math.min(gameCards.length - 1, currentGameIndex + 1);
+    updateCarousel();
+  }
+  startAutoRotate();
+});
+
+// Mouse drag support
+let mouseStartX = 0;
+let isDragging = false;
+
+carousel.addEventListener('mousedown', (e) => {
+  mouseStartX = e.clientX;
+  isDragging = true;
+  stopAutoRotate();
+});
+
+carousel.addEventListener('mouseup', (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  const swipeDistance = e.clientX - mouseStartX;
+  if (swipeDistance > 50) {
+    currentGameIndex = Math.max(0, currentGameIndex - 1);
+    updateCarousel();
+  } else if (swipeDistance < -50) {
+    currentGameIndex = Math.min(gameCards.length - 1, currentGameIndex + 1);
+    updateCarousel();
+  }
+  startAutoRotate();
+});
+
+// ========== SWIPE GESTURES FOR PAGE SWITCHING ==========
+let pageTouchStartX = 0;
+let pageTouchEndX = 0;
+const pageOrder = ['home', 'together', 'games', 'location', 'settings'];
+
+content.addEventListener('touchstart', (e) => {
+  pageTouchStartX = e.touches[0].clientX;
+});
+
+content.addEventListener('touchend', (e) => {
+  pageTouchEndX = e.changedTouches[0].clientX;
+  const swipeDistance = pageTouchEndX - pageTouchStartX;
+  if (Math.abs(swipeDistance) < 80) return;
+  const activeItem = document.querySelector('.nav-item.active');
+  if (!activeItem) return;
+  const currentIndex = pageOrder.indexOf(activeItem.dataset.page);
+  if (swipeDistance > 80 && currentIndex > 0) {
+    switchPage(pageOrder[currentIndex - 1]);
+  } else if (swipeDistance < -80 && currentIndex < pageOrder.length - 1) {
+    switchPage(pageOrder[currentIndex + 1]);
+  }
+});
+
+// ========== SCROLL HINT ==========
+const scrollHint = document.getElementById('scroll-hint');
+content.addEventListener('scroll', () => {
+  const activePage = document.querySelector('.page.active');
+  if (activePage && activePage.scrollHeight > content.clientHeight + 50) {
+    if (content.scrollTop < 20) {
+      scrollHint.classList.add('visible');
+    } else {
+      scrollHint.classList.remove('visible');
+    }
+  }
+});
+
+// ========== STRENGTH DOTS INTERACTION ==========
+document.querySelectorAll('.strength-dot').forEach((dot, i, dots) => {
+  dot.addEventListener('click', () => {
+    dots.forEach((d, j) => {
+      d.classList.toggle('active', j <= i);
+    });
+    showToast('玻璃强度: ' + (i + 1) + '/5');
+  });
+});
+
+// ========== INITIAL SHIMMER ON LOAD ==========
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const homePage = document.getElementById('page-home');
+    if (homePage) {
+      homePage.querySelectorAll('.glass').forEach((card, i) => {
+        setTimeout(() => {
+          card.classList.add('shimmer');
+          setTimeout(() => card.classList.remove('shimmer'), 1200);
+        }, i * 100);
+      });
+    }
+  }, 300);
+});
+
+// Initialize carousel
+updateCarousel();
+startAutoRotate();
+</script>
+</body>
+</html>

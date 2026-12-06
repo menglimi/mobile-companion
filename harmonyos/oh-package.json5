@@ -1,0 +1,9 @@
+{
+  "modelVersion": "6.0.0",
+  "description": "手机陪伴终端 HarmonyOS 原生应用",
+  "dependencies": {},
+  "execution": {},
+  "logging": { "level": "info" },
+  "debugging": { "stacktraces": false },
+  "nodeOptions": {}
+}

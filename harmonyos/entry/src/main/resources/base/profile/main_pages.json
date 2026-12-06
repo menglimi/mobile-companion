@@ -1,0 +1,10 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/NativeCallPage",
+    "pages/NativeWatchPage",
+    "pages/NativeReadPage",
+    "pages/PlaceManagerPage",
+    "pages/PrivacyPage"
+  ]
+}

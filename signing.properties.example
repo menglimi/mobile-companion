@@ -1,0 +1,5 @@
+# Copy to ~/.android-signing/xingyuan-companion/signing.properties, then use absolute paths.
+storeFile=C:\\Users\\you\\.android-signing\\xingyuan-release.jks
+storePassword=replace-with-a-strong-password
+keyAlias=xingyuan-release
+keyPassword=replace-with-a-strong-password
